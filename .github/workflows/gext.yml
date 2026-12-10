@@ -1,0 +1,41 @@
+name: g.extension status
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  gext:
+    name: ${{ matrix.os }} ${{ matrix.variant }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-2022]
+        variant: [bare, tools]
+    env:
+      GRASS_SPEC: "grass=8.5.0"
+      TOOLS: ${{ matrix.variant == 'tools' && 'make cmake git c-compiler cxx-compiler' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: g
+          python-version: "3.13"
+          channels: conda-forge
+          conda-remove-defaults: true
+      - name: Install
+        shell: bash -el {0}
+        run: |
+          conda install -y -q "$GRASS_SPEC" $TOOLS
+          conda list | grep -E '^(grass|make|cmake|git|gcc|clang|c-compiler|cxx-compiler|vs20|llvm-openmp) ' || true
+      - name: Test (Unix)
+        if: runner.os != 'Windows'
+        shell: bash -el {0}
+        run: grass --tmp-project XY --exec python gext_test.py
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd /C CALL {0}
+        run: |
+          call conda activate g
+          call grass --tmp-project XY --exec python gext_test.py
