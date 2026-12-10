@@ -1,0 +1,72 @@
+name: Addons for conda GRASS 8.6.0dev on Windows (prototype)
+on:
+  push:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      # win-64 package of the 8.6.0dev dry run (run 48633015545)
+      ARTIFACT_ID: "16453475938"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: OSGeo/grass-addons
+          ref: grass8
+          path: grass-addons
+      # Headers for functions missing in MSVC are not installed with GRASS.
+      - uses: actions/checkout@v4
+        with:
+          repository: OSGeo/grass
+          ref: main
+          path: grass-src
+          sparse-checkout: msvc
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: g
+          python-version: "3.13"
+          channels: conda-forge
+          conda-remove-defaults: true
+      - name: Install GRASS from the dry-run artifact and build tools
+        shell: bash -el {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conda install -y -q -n base conda-index zstd
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" > pkg.tar.zst
+          mkdir chan
+          conda run -n base zstd -dc pkg.tar.zst | tar -x -C chan
+          find chan -name '*.conda'
+          conda run -n base python -m conda_index chan
+          conda install -y -q -c "file://$(cygpath -m "$PWD")/chan" -c conda-forge "grass=8.6.0dev" cmake ninja git c-compiler cxx-compiler
+          conda list | grep -E '^(grass|cmake|ninja|git|vs2022_win-64|llvm-openmp) '
+      - name: Use the proposed build_addon.cmake and g.extension
+        shell: bash -el {0}
+        run: |
+          gisbase="$CONDA_PREFIX/Library/lib/grass86"
+          ls "$gisbase/etc/cmake/build_addon.cmake" "$gisbase/scripts/g.extension.py"
+          cp build_addon.cmake "$gisbase/etc/cmake/build_addon.cmake.new"
+          mv "$gisbase/etc/cmake/build_addon.cmake.new" "$gisbase/etc/cmake/build_addon.cmake"
+          cp g.extension.py "$gisbase/scripts/g.extension.py.new"
+          mv "$gisbase/scripts/g.extension.py.new" "$gisbase/scripts/g.extension.py"
+      - name: Build addons
+        shell: cmd /C CALL {0}
+        run: |
+          rem Only Windows and the conda environment on PATH.
+          set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0"
+          call "%CONDA%\condabin\conda.bat" activate g
+          where cl
+          set "CL=/I%GITHUB_WORKSPACE%\grass-src\msvc"
+          call grass --tmp-project XY --exec g.version -g
+          call grass --tmp-project XY --exec python build_all.py grass-addons\src %GITHUB_WORKSPACE%\addons
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: addons-conda-win-64-8.6.0dev
+          path: addons
+          retention-days: 7
