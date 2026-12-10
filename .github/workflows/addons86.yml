@@ -43,7 +43,7 @@ jobs:
           zstd -dc pkg.tar.zst | tar -x -C chan
           find chan -name '*.conda'
           python -m conda_index chan
-          conda install -y -q -c "file://$(cygpath -m "$PWD")/chan" -c conda-forge "grass=8.6.0dev" cmake ninja git c-compiler cxx-compiler
+          conda install -y -q -c "file:///$(cygpath -m "$PWD")/chan" -c conda-forge "grass=8.6.0dev" cmake ninja git c-compiler cxx-compiler
           conda list | grep -E '^(grass|cmake|ninja|git|vs2022_win-64|llvm-openmp) '
       - name: Use the proposed build_addon.cmake and g.extension
         shell: bash -el {0}
