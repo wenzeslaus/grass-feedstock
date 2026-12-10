@@ -1,20 +1,18 @@
-{% set version = "8.5.0" %}
-{% set sha256 = "5d06c81504ea961fab709943cf41d8b3e27cdbaae7ccca5baf3f7bb0c5d9f33d" %}
+{% set version = "8.6.0dev" %}
+{% set commit = "a1f48c96988c821d0b6e9526cb00e783c8cf7f64" %}
+{% set sha256 = "1dd4ca0ee7200183f38a81da58f84661357dd76396948670c3cfcbf9f7d0f679" %}
 
 package:
   name: grass
   version: {{ version }}
 
 source:
-  url: https://github.com/OSGeo/grass/releases/download/{{ version }}/grass-{{ version }}.tar.gz
+  url: https://github.com/OSGeo/grass/archive/{{ commit }}.tar.gz
   sha256: {{ sha256 }}
-  patches:
-    - patches/6383-cmake-win.patch
-    - patches/7310-remote-decision-using-source-url.patch
-    - patches/7376-win-python-home.patch
 
 build:
-  number: 2
+  number: 0
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
   ignore_run_exports:  # [win]

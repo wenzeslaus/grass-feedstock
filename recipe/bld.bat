@@ -18,7 +18,7 @@ if errorlevel 1 exit /b 1
 :: OpenMP runtime of Visual Studio (libomp140.x86_64.dll), which is not
 :: installed without Visual Studio. The tests cannot notice, because the
 :: CI runners have Visual Studio.
-for /d %%d in ("%LIBRARY_LIB%\grass*") do set "GRASS_GIS_DLL=%%d\bin\grass_gis.dll"
+for /f "delims=" %%f in ('dir /s /b "%LIBRARY_LIB%\grass_gis*.dll"') do set "GRASS_GIS_DLL=%%f"
 dumpbin /dependents "%GRASS_GIS_DLL%" > omp-dependents.txt
 if errorlevel 1 exit /b 1
 type omp-dependents.txt
