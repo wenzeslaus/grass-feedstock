@@ -44,12 +44,16 @@ Build GRASS Addon
 
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
 
+set(env_pythonpath "$ENV{PYTHONPATH}")
 if(WIN32)
     set(null_device nul)
     set(search_command findstr /r /v)
     set(html_search_str "\"</body> </html> </div>.<!--.end.container.-->\"")
-    set(sep "\;")
-    string(REPLACE ";" "${sep}" env_path "${env_path}")
+    # On Windows, the separator is a generator expression. A literal
+    # semicolon, also an escaped one, would split PYTHONPATH into list items
+    # when it is passed to the sub-addons.
+    set(sep "$<SEMICOLON>")
+    string(REPLACE ";" "${sep}" env_pythonpath "${env_pythonpath}")
 else()
     set(null_device /dev/null)
     set(search_command grep -v)
@@ -57,20 +61,9 @@ else()
     set(sep ":")
 endif()
 
-# Sets environment variables for one command in a way which works with all
-# build tools and shells, unlike VARIABLE=value before the command.
+# Set environment variables through CMake, so that the commands do not depend
+# on the shell.
 set(env_command ${CMAKE_COMMAND} -E env)
-
-# PYTHONPATH with a directory added in front needs the path separator of the
-# platform. A semicolon would split the value into several command arguments,
-# so it is written as a generator expression.
-set(env_pythonpath "$ENV{PYTHONPATH}")
-if(WIN32)
-    set(path_sep "$<SEMICOLON>")
-    string(REPLACE ";" "${path_sep}" env_pythonpath "${env_pythonpath}")
-else()
-    set(path_sep ":")
-endif()
 
 set(GRASSAddon_BinDIR bin)
 set(GRASSAddon_DocDIR docs/html)
@@ -132,7 +125,7 @@ function(build_addon name)
 
     if(G_ADDONS)
         set(_pythonpath
-            "PYTHONPATH=${OUTDIR}/${GRASSAddon_ETCDIR}/${G_NAME}${path_sep}${env_pythonpath}"
+            "PYTHONPATH=${OUTDIR}/${GRASSAddon_ETCDIR}/${G_NAME}${sep}${env_pythonpath}"
         )
 
         if(NOT G_NO_DOCS)
@@ -259,8 +252,9 @@ function(_build_addon)
         target_sources(${G_NAME} PRIVATE ${G_SRC_DIR}/${G_NAME}.py)
 
         if(WIN32)
-            # The batch file makes the script available as a command. It runs
-            # the script which is installed next to it.
+            # On Windows, the script is started by a batch file. The path is
+            # relative to the batch file, because addons are not installed in
+            # GISBASE.
             file(
                 WRITE ${OUTDIR}/${GRASSAddon_ScriptDIR}/${G_NAME}.bat
                 "@echo off\n\"%GRASS_PYTHON%\" \"%~dp0${G_NAME}.py\" %*\n"
