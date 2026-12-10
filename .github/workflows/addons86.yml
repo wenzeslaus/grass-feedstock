@@ -37,12 +37,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          conda install -y -q -n base conda-index zstd
+          conda install -y -q conda-index zstd
           gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" > pkg.tar.zst
           mkdir chan
-          conda run -n base zstd -dc pkg.tar.zst | tar -x -C chan
+          zstd -dc pkg.tar.zst | tar -x -C chan
           find chan -name '*.conda'
-          conda run -n base python -m conda_index chan
+          python -m conda_index chan
           conda install -y -q -c "file://$(cygpath -m "$PWD")/chan" -c conda-forge "grass=8.6.0dev" cmake ninja git c-compiler cxx-compiler
           conda list | grep -E '^(grass|cmake|ninja|git|vs2022_win-64|llvm-openmp) '
       - name: Use the proposed build_addon.cmake and g.extension
