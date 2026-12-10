@@ -6,3 +6,9 @@ conda_build:
 conda_forge_output_validation: true
 build_platform:
   osx_arm64: osx_64
+provider:
+  osx_64: github_actions
+  osx_arm64: github_actions
+github_actions:
+  store_build_artifacts: true
+  upload_packages: false
