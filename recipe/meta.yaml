@@ -17,6 +17,7 @@ source:
 
 build:
   number: 2
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
 
@@ -79,8 +80,12 @@ requirements:
 
 test:
   commands:
-    - grass --version  # [build_platform == target_platform]
-    - grass --tmp-project XY --exec g.region -p  # [build_platform == target_platform]
+    - grass --version  # [unix]
+    - grass --tmp-project XY --exec g.region -p  # [unix]
+    # grass is a batch file on Windows: without call, the test script
+    # ends after the first command
+    - call grass --version  # [win]
+    - call grass --tmp-project XY --exec g.region -p  # [win]
 
 about:
   home: https://grass.osgeo.org/

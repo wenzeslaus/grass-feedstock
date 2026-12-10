@@ -5,4 +5,8 @@ conda_build:
   error_overlinking: true
 conda_forge_output_validation: true
 provider:
-  osx_arm64: default
+  osx_64: github_actions
+  osx_arm64: github_actions
+github_actions:
+  store_build_artifacts: true
+  upload_packages: false
