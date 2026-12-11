@@ -15,6 +15,7 @@ source:
 
 build:
   number: 3
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
   ignore_run_exports:  # [win]
