@@ -609,13 +609,9 @@ def etree_fromurl(url):
 
 
 def check_progs():
-    """Check if the necessary programs are available
-
-    The compiler is not checked here, because its name depends on the build
-    of GRASS (gcc, clang, cl); the build reports a missing compiler itself.
-    """
-    build_prog = "cmake" if RuntimePaths().is_cmake_build else MAKE
-    for prog in (build_prog, "git"):
+    """Check if the necessary programs are available"""
+    # git to be tested once supported instead of `svn`
+    for prog in (MAKE, "gcc", "git"):
         if not gs.find_program(prog, "--help"):
             gs.fatal(_("'%s' required. Please install '%s' first.") % (prog, prog))
 
@@ -1664,6 +1660,31 @@ def get_addons_base_url_override():
     return value.rstrip("/")
 
 
+def in_conda_environment():
+    """Return True when the running Python is in a conda environment
+
+    GRASS from a conda package runs with the Python of its environment.
+    """
+    return Path(sys.prefix, "conda-meta").is_dir()
+
+
+def windows_addons_platform():
+    """Return name of the platform the precompiled addons are taken for
+
+    For GRASS in a conda environment, the name is ``conda-`` followed by the
+    name conda uses for the platform (``win-64``, ``win-arm64``). Otherwise,
+    it is ``osgeo4w-`` followed by the first part of the build platform
+    (x86_64 of x86_64-w64-mingw32), the same rule the addons CI uses.
+    """
+    cpu = BUILD_PLATFORM.split("-")[0]
+    if in_conda_environment():
+        # The build platform of MSVC builds starts with amd64, which conda
+        # calls 64.
+        conda_cpu = {"amd64": "64"}.get(cpu, cpu)
+        return f"conda-win-{conda_cpu}"
+    return f"osgeo4w-{cpu}"
+
+
 def windows_addons_directory():
     """Return URL of the directory with precompiled addons for MS-Windows.
 
@@ -1680,9 +1701,7 @@ def windows_addons_directory():
     The result has no trailing slash, so a file name is appended with a single
     separator (e.g. ``f"{url}/{name}.zip"``).
     """
-    # The platform directory is named by the first part of the build platform
-    # (x86_64 of x86_64-w64-mingw32), the same rule the addons CI uses.
-    platform = f"osgeo4w-{BUILD_PLATFORM.split('-')[0]}"
+    platform = windows_addons_platform()
     version = f"{VERSION[0]}.{VERSION[1]}.{VERSION[2]}"
     base = get_addons_base_url_override()
     if not base:
@@ -2203,16 +2222,10 @@ def install_extension_std_platforms(name, source, url, branch):
         g_c_compiler = os.getenv("CC") or runtime_paths.grass_cmake_c_compiler
         g_cxx_compiler = os.getenv("CXX") or runtime_paths.grass_cmake_cxx_compiler
 
-        # The installation prefix lets CMake find the dependencies of GRASS
-        # (such as PROJ and GDAL) installed next to it, e.g., in a conda
-        # environment, when cmake itself comes from elsewhere. CMake reads
-        # backslashes in these values as escapes, so use forward slashes.
         c_prefix_path = (
-            f"{Path(g_cmake_config_dir).as_posix()}"
-            f";{Path(runtime_paths.prefix).as_posix()}"
-            f"{grass_cmake_prefix_path}{cmake_prefix_path}"
+            f"{g_cmake_config_dir}{grass_cmake_prefix_path}{cmake_prefix_path}"
         )
-        c_mod_path = f"{Path(g_cmake_module_dir).as_posix()}{cmake_module_path}"
+        c_mod_path = f"{g_cmake_module_dir}{cmake_module_path}"
         c_compiler = f"-DCMAKE_C_COMPILER={g_c_compiler}" if g_c_compiler else ""
         cxx_compiler = (
             f"-DCMAKE_CXX_COMPILER={g_cxx_compiler}" if g_cxx_compiler else ""
@@ -2224,8 +2237,8 @@ def install_extension_std_platforms(name, source, url, branch):
             "build",
             f"-DCMAKE_PREFIX_PATH={c_prefix_path}",
             f"-DCMAKE_MODULE_PATH={c_mod_path}",
-            f"-DCMAKE_INSTALL_PREFIX={Path(grass_addon_base).as_posix()}",
-            f"-DPython3_EXECUTABLE={Path(sys.executable).as_posix()}",
+            f"-DCMAKE_INSTALL_PREFIX={grass_addon_base}",
+            f"-DPython3_EXECUTABLE={sys.executable}",
             f"-DSOURCE_URL={url}",
             c_compiler,
             cxx_compiler,

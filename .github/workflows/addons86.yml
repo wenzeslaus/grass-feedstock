@@ -45,7 +45,7 @@ jobs:
           python -m conda_index chan
           conda install -y -q -c "file:///$(cygpath -m "$PWD")/chan" -c conda-forge "grass=8.6.0dev" cmake ninja git c-compiler cxx-compiler
           conda list | grep -E '^(grass|cmake|ninja|git|vs2022_win-64|llvm-openmp) '
-      - name: Use the proposed build_addon.cmake and g.extension
+      - name: Use the proposed build_addon.cmake and g.extension (conda addon directory PR)
         shell: bash -el {0}
         run: |
           gisbase="$CONDA_PREFIX/Library/lib/grass86"
@@ -64,6 +64,29 @@ jobs:
           set "CL=/I%GITHUB_WORKSPACE%\grass-src\msvc"
           call grass --tmp-project XY --exec g.version -g
           call grass --tmp-project XY --exec python build_all.py grass-addons\src %GITHUB_WORKSPACE%\addons
+      - name: Make a local addon server in the layout of grass.osgeo.org
+        shell: bash -el {0}
+        run: |
+          dir="server/conda-win-64/8.6.0dev"
+          mkdir -p "$dir"
+          cp addons/*.zip "$dir/"
+          echo "<addons/>" > "$dir/modules.xml"
+          ls "$dir" | wc -l
+      - name: g.extension installs from the local server (conda-win-64 directory)
+        shell: cmd /C CALL {0}
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0"
+          call "%CONDA%\condabin\conda.bat" activate g
+          set "GRASS_ADDONS_BASE_URL=file:///%GITHUB_WORKSPACE:\=/%/server"
+          echo %GRASS_ADDONS_BASE_URL%
+          call grass --tmp-project XY --exec python gext_test.py r.area v.centerline g.proj.identify r.hydrodem
+      - name: g.extension asks the project server for the conda-win-64 directory
+        shell: cmd /C CALL {0}
+        continue-on-error: true
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0"
+          call "%CONDA%\condabin\conda.bat" activate g
+          call grass --tmp-project XY --exec g.extension extension=r.area
       - uses: actions/upload-artifact@v4
         if: always()
         with:
