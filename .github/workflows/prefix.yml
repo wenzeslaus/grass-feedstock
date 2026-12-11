@@ -1,0 +1,42 @@
+name: g.extension with a system cmake and GRASS from conda (test)
+on:
+  push:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # linux-64 package of the 8.6.0dev dry run (run 48633015545)
+      ARTIFACT_ID: "16450172206"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: g
+          python-version: "3.13"
+          channels: conda-forge
+          conda-remove-defaults: true
+      - name: Install GRASS only (cmake, compilers, make and git are the system ones)
+        shell: bash -el {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" > pkg.tar.zst
+          mkdir chan && zstd -dc pkg.tar.zst | tar -x -C chan
+          conda install -y -q -n base conda-index
+          conda run -n base python -m conda_index chan
+          conda install -y -q -c "file://$PWD/chan" -c conda-forge "grass=8.6.0dev"
+          which cmake gcc make git
+      - name: g.extension as packaged
+        shell: bash -el {0}
+        continue-on-error: true
+        run: grass --tmp-project XY --exec python gext_test.py v.centerline r.area
+      - name: g.extension with the installation prefix in CMAKE_PREFIX_PATH
+        shell: bash -el {0}
+        run: |
+          script="$CONDA_PREFIX/lib/grass86/scripts/g.extension"
+          cp g.extension.patched "$script.new" && chmod +x "$script.new" && mv "$script.new" "$script"
+          grass --tmp-project XY --exec python gext_test.py v.centerline r.area
