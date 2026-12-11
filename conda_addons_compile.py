@@ -80,9 +80,7 @@ def compile_addon(source, work, destination, cmake_options):
             break
     if not error:
         files = sorted(path for path in install.rglob("*") if path.is_file())
-        tools = [
-            path for path in files if path.parent.name in {"bin", "scripts"}
-        ]
+        tools = [path for path in files if path.parent.name in {"bin", "scripts"}]
         if not tools:
             # An addon which installs no tool would be published as an
             # empty ZIP file, which g.extension would install as a success.

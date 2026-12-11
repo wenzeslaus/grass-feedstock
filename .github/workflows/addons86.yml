@@ -55,16 +55,15 @@ jobs:
           cp g.extension.py "$gisbase/scripts/g.extension.py.new"
           mv "$gisbase/scripts/g.extension.py.new" "$gisbase/scripts/g.extension.py"
       - name: Build addons
-        shell: cmd /C CALL {0}
-        run: |
-          rem Only Windows and the conda environment on PATH.
-          set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0"
-          call "%CONDA%\condabin\conda.bat" activate g
-          where cl
-          set "CL=/I%GITHUB_WORKSPACE%\grass-src\msvc"
-          call grass --tmp-project XY --exec g.version -g
-          call grass --tmp-project XY --exec python conda_addons_compile.py grass-addons\src %GITHUB_WORKSPACE%\addons
-          type addons\build-info.txt
+        shell: bash
+        env:
+          MAX_FAILED: "50"
+        run: >-
+          cmd //C "conda_addons_compile.bat"
+          g grass-src grass-addons\\src addons
+      - name: Show the build information
+        shell: bash
+        run: cat addons/build-info.txt; ls addons | wc -l
       - name: Make a local addon server in the layout of grass.osgeo.org
         shell: bash -el {0}
         run: |
