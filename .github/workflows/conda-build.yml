@@ -22,18 +22,6 @@ jobs:
       max-parallel: 50
       matrix:
         include:
-          - CONFIG: osx_64_python3.13.____cp313
-            CONFIG_SHORT: osx_64_python3.13.____cp313
-            STORE_BUILD_ARTIFACTS: True
-            UPLOAD_PACKAGES: False
-            build_workspace_dir: ~/miniforge3/conda-bld
-            docker_run_args: 
-            free_disk_space: skip
-            os: macos
-            pagefile_size: 0
-            resize_partitions: False
-            runs_on: ['macos-15-intel']
-            tools_install_dir: ~/miniforge3
           - CONFIG: osx_arm64_python3.13.____cp313
             CONFIG_SHORT: osx_arm64_python3.13.____cp313
             STORE_BUILD_ARTIFACTS: True
@@ -45,6 +33,30 @@ jobs:
             pagefile_size: 0
             resize_partitions: False
             runs_on: ['macos-15']
+            tools_install_dir: ~/miniforge3
+          - CONFIG: osx_arm64_python3.13.____cp313
+            CONFIG_SHORT: osx_arm64_python3.13.____cp313
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: False
+            build_workspace_dir: ~/miniforge3/conda-bld
+            docker_run_args: 
+            free_disk_space: skip
+            os: macos
+            pagefile_size: 0
+            resize_partitions: False
+            runs_on: ['macos-26']
+            tools_install_dir: ~/miniforge3
+          - CONFIG: osx_arm64_python3.13.____cp313
+            CONFIG_SHORT: osx_arm64_python3.13.____cp313
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: False
+            build_workspace_dir: ~/miniforge3/conda-bld
+            docker_run_args: 
+            free_disk_space: skip
+            os: macos
+            pagefile_size: 0
+            resize_partitions: False
+            runs_on: ['macos-latest']
             tools_install_dir: ~/miniforge3
     steps:
 

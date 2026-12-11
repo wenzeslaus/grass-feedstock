@@ -12,7 +12,7 @@ source:
 
 build:
   number: 0
-  skip: true  # [py != 313 or not osx]
+  skip: true  # [py != 313 or not (osx and arm64)]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
   ignore_run_exports:  # [win]
