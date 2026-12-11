@@ -63,7 +63,8 @@ jobs:
           where cl
           set "CL=/I%GITHUB_WORKSPACE%\grass-src\msvc"
           call grass --tmp-project XY --exec g.version -g
-          call grass --tmp-project XY --exec python build_all.py grass-addons\src %GITHUB_WORKSPACE%\addons
+          call grass --tmp-project XY --exec python conda_addons_compile.py grass-addons\src %GITHUB_WORKSPACE%\addons
+          type addons\build-info.txt
       - name: Make a local addon server in the layout of grass.osgeo.org
         shell: bash -el {0}
         run: |
