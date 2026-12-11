@@ -12,7 +12,7 @@ source:
 
 build:
   number: 0
-  skip: true  # [py != 313]
+  skip: true  # [py != 313 or not osx]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
   ignore_run_exports:  # [win]
@@ -33,11 +33,9 @@ requirements:
     - make           # [unix]
     - ninja          # [win]
     - pkg-config
-    - sed            # [osx]
   host:
     - bzip2
     - cairo
-    - expat         # [osx and arm64]
     - fftw
     - fontconfig
     - freetype
@@ -67,6 +65,7 @@ requirements:
     - zstd
   run:
     - libgomp      # [linux]
+    - libintl-devel  # [osx]
     - libopenblas
     - llvm-openmp  # [osx or win]
     - python
@@ -74,9 +73,18 @@ requirements:
     - wxpython
 
 test:
+  files:
+    - macos_checks.sh
+  requires:
+    - c-compiler
+    - cxx-compiler
+    - cmake
+    - make
+    - git
   commands:
     - grass --version  # [unix]
     - grass --tmp-project XY --exec g.region -p  # [unix]
+    - bash macos_checks.sh  # [osx]
     # On Windows, grass is a batch file, so the test script needs call to
     # continue after it.
     - call grass --version  # [win]
