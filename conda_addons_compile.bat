@@ -6,9 +6,10 @@ rem
 rem Usage: conda_addons_compile.bat ENVIRONMENT GRASS_SOURCE ADDONS_SOURCE DESTINATION
 
 rem Only Windows and, after the activation, the conda environment and the
-rem compiler are on PATH. The CI runner has other copies of libraries GRASS
-rem depends on, and Python would load the one it finds first.
-set "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0"
+rem compiler are on PATH. With the PATH of the CI runner, the manual pages
+rem of addons which import grass.pygrass fail to build, because the GRASS
+rem libraries do not load.
+set "PATH=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0"
 call "%CONDA%\condabin\conda.bat" activate %1
 if errorlevel 1 exit /b 1
 
