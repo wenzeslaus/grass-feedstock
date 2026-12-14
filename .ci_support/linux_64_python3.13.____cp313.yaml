@@ -28,6 +28,8 @@ fontconfig:
 - '2'
 freetype:
 - '2'
+gdal:
+- '3.13'
 geos:
 - 3.15.1
 libgdal_core:
@@ -46,6 +48,8 @@ libtiff:
 - '4.7'
 openblas:
 - 0.3.*
+pdal:
+- '2.10'
 pin_run_as_build:
   python:
     min_pin: x.x
@@ -64,4 +68,4 @@ zip_keys:
 zlib:
 - '1'
 zstd:
-- '1.5'
+- '1.6'
