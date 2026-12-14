@@ -44,6 +44,8 @@ libsqlite:
 - '3'
 libtiff:
 - '4.7'
+numpy:
+- '2'
 openblas:
 - 0.3.*
 pin_run_as_build:
