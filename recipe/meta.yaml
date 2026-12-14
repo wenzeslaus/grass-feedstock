@@ -69,9 +69,48 @@ requirements:
     - wxpython
 
 test:
+  source_files:
+    - display/d.legend/tests
+    - general/g.proj/tests
+    - general/g.proj/tests/conftest.py
+    - lib/gis/tests
+    - lib/gis/tests/conftest.py
+    - pyproject.toml
+    - python/conftest.py
+    - python/grass/app/tests
+    - python/grass/app/tests/conftest.py
+    - python/grass/jupyter/tests
+    - python/grass/jupyter/tests/conftest.py
+    - python/grass/pygrass/vector/tests
+    - python/grass/script/tests
+    - python/grass/script/tests/conftest.py
+    - raster/conftest.py
+    - raster/r.in.gdal/tests
+    - raster/r.in.pdal/tests
+    - raster/r.in.pdal/tests/conftest.py
+    - raster/r.mapcalc/tests
+    - raster/r.out.gdal/tests
+    - raster/r.proj/tests
+    - raster/r.proj/tests/conftest.py
+    - raster/r.slope.aspect/tests
+    - raster/r.slope.aspect/tests/conftest.py
+    - scripts/conftest.py
+    - scripts/db.test/tests
+    - scripts/v.db.univar/tests
+    - scripts/v.db.univar/tests/conftest.py
+    - vector/conftest.py
+    - vector/v.in.ogr/tests
+    - vector/v.proj/tests
+    - vector/v.proj/tests/conftest.py
   files:
     - unix_checks.sh  # [unix]
+    - run_pytest.py
+    - packaging_tests.txt
   requires:
+    - pytest
+    - pytest-timeout
+    - numpy
+    - ipython
     - c-compiler  # [unix]
     - cxx-compiler  # [unix]
     - cmake  # [unix]
@@ -82,11 +121,13 @@ test:
     - grass --tmp-project XY --exec g.region -p  # [unix]
     - grass --tmp-project XY --exec v.lidar.growing --help  # [unix]
     - bash unix_checks.sh  # [unix]
+    - python run_pytest.py  # [unix]
     # On Windows, grass is a batch file, so the test script needs call to
     # continue after it.
     - call grass --version  # [win]
     - call grass --tmp-project XY --exec g.region -p  # [win]
     - call grass --tmp-project XY --exec v.lidar.growing --help  # [win]
+    - python run_pytest.py  # [win]
 
 about:
   home: https://grass.osgeo.org/
