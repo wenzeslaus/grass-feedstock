@@ -1,16 +1,18 @@
-{% set version = "8.6.0" %}
-{% set sha256 = "0000000000000000000000000000000000000000000000000000000000000000" %}
+{% set version = "8.6.0dev" %}
+{% set commit = "4912c0823febc723445879fe9480d2d674a1e4ed" %}
+{% set sha256 = "9bd588154d3bf97c8f8d12eaadc14ff3de8740dc0b86f5325dcd96e61ceabde2" %}
 
 package:
   name: grass
   version: {{ version }}
 
 source:
-  url: https://github.com/OSGeo/grass/releases/download/{{ version }}/grass-{{ version }}.tar.gz
+  url: https://github.com/OSGeo/grass/archive/{{ commit }}.tar.gz
   sha256: {{ sha256 }}
 
 build:
   number: 0
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
 
@@ -67,13 +69,24 @@ requirements:
     - wxpython
 
 test:
+  files:
+    - unix_checks.sh  # [unix]
+  requires:
+    - c-compiler  # [unix]
+    - cxx-compiler  # [unix]
+    - cmake  # [unix]
+    - make  # [unix]
+    - git  # [unix]
   commands:
     - grass --version  # [unix]
     - grass --tmp-project XY --exec g.region -p  # [unix]
+    - grass --tmp-project XY --exec v.lidar.growing --help  # [unix]
+    - bash unix_checks.sh  # [unix]
     # On Windows, grass is a batch file, so the test script needs call to
     # continue after it.
     - call grass --version  # [win]
     - call grass --tmp-project XY --exec g.region -p  # [win]
+    - call grass --tmp-project XY --exec v.lidar.growing --help  # [win]
 
 about:
   home: https://grass.osgeo.org/
