@@ -31,11 +31,9 @@ requirements:
     - m2-flex        # [win]
     - make           # [unix]
     - pkgconf
-    - sed            # [osx]
   host:
     - bzip2
     - cairo
-    - expat         # [osx and arm64]
     - fftw
     - fontconfig
     - freetype
