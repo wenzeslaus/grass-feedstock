@@ -95,7 +95,8 @@ test:
     - grass --tmp-project XY --exec v.lidar.growing --help  # [unix]
     - bash unix_checks.sh  # [unix]
     - python -c "import numpy, PIL, matplotlib, dateutil, termcolor, IPython, ipywidgets, ipyleaflet, xyzservices; import matplotlib.backends.backend_wxagg"
-    - python -c "import grass.jupyter"
+    - grass --tmp-project XY --exec python -c "import grass.jupyter"  # [unix]
+    - call grass --tmp-project XY --exec python -c "import grass.jupyter"  # [win]
     - pdal --version
     - python -c "from osgeo import gdal; print(gdal.__version__)"
     - git --version
