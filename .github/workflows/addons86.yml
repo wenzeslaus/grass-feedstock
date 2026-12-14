@@ -56,11 +56,20 @@ jobs:
           mv "$gisbase/scripts/g.extension.py.new" "$gisbase/scripts/g.extension.py"
       - name: Build addons
         shell: bash
-        env:
-          MAX_FAILED: "50"
         run: >-
           cmd //C "conda_addons_compile.bat"
           g grass-src grass-addons\\src addons
+      - name: Package addons
+        shell: bash -el {0}
+        env:
+          MAX_FAILED: "50"
+        run: |
+          version="$(conda list --full-name grass --json |
+              python -c 'import json, sys; print(json.load(sys.stdin)[0]["version"])')"
+          python windows_addons_package.py \
+              addons \
+              "grass_version=${version}" \
+              "platform=conda-$(conda config --show subdir | cut -d ' ' -f 2)"
       - name: Show the build information
         shell: bash
         run: cat addons/build-info.txt; ls addons | wc -l
