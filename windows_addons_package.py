@@ -21,7 +21,7 @@ NAME.zip with NAME.md5sum, the logs become logs.zip, and the KEY=VALUE
 pairs go to build-info.txt, which marks a complete build.
 
 The exit code is 1 when no addon is compiled or more than MAX_FAILED
-(environment variable, default 40) fail. Then only the logs directory is
+(environment variable) fail. Then only the logs directory is
 left, so that the addons of a broken build are not published.
 """
 
@@ -29,14 +29,29 @@ import datetime
 import hashlib
 import os
 import shutil
+import stat
 import sys
 from pathlib import Path
+
+
+def remove_tree(path):
+    """Remove a directory also when it has read-only files
+
+    Git marks its object files read-only, which stops their removal on
+    Windows.
+    """
+
+    def remove_read_only(function, name, _):
+        os.chmod(name, stat.S_IWRITE)
+        function(name)
+
+    shutil.rmtree(path, onexc=remove_read_only)
 
 
 def main():
     directory = Path(sys.argv[1])
     info = sys.argv[2:]
-    max_failed = int(os.environ.get("MAX_FAILED", "40"))
+    max_failed = int(os.environ["MAX_FAILED"])
     logs = directory / "logs"
     addons = sorted(
         path for path in directory.iterdir() if path.is_dir() and path != logs
@@ -62,8 +77,9 @@ def main():
         )
     if error:
         for addon in addons:
-            shutil.rmtree(addon)
-        sys.exit(f"::error::{error}")
+            remove_tree(addon)
+        print(f"::error::{error}")
+        sys.exit(1)
 
     for addon in addons:
         # The batch files made by the Autotools build refer to GISBASE.
@@ -75,23 +91,28 @@ def main():
                 )
             )
         # Left there by the build of some addons.
-        shutil.rmtree(addon / "grass-addons", ignore_errors=True)
+        if (addon / "grass-addons").exists():
+            remove_tree(addon / "grass-addons")
         archive = Path(shutil.make_archive(str(addon), "zip", addon))
-        shutil.rmtree(addon)
-        checksum = hashlib.md5(archive.read_bytes()).hexdigest()  # noqa: S324
+        remove_tree(addon)
+        checksum = hashlib.md5(archive.read_bytes(), usedforsecurity=False).hexdigest()
+        # The text files are written with LF line endings, also on Windows,
+        # because the publishing job reads build-info.txt on Linux.
         (directory / f"{addon.name}.md5sum").write_text(
-            f"{checksum}  {archive.name}\n", encoding="utf-8"
+            f"{checksum} *{archive.name}\n", encoding="utf-8", newline="\n"
         )
     # Keep the per-addon build logs as one archive next to the addons.
     shutil.make_archive(str(logs), "zip", directory, "logs")
-    shutil.rmtree(logs)
+    remove_tree(logs)
 
     now = datetime.datetime.now(datetime.timezone.utc)
     info += [
         f"addons_commit={os.environ.get('GITHUB_SHA', '')}",
         f"build_date={now.strftime('%Y-%m-%dT%H:%M:%SZ')}",
     ]
-    (directory / "build-info.txt").write_text("\n".join(info) + "\n", encoding="utf-8")
+    (directory / "build-info.txt").write_text(
+        "\n".join(info) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
