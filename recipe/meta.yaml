@@ -76,7 +76,7 @@ test:
     - cxx-compiler  # [unix]
     - cmake  # [unix]
     - make  # [unix]
-    - git  # [linux or arm64]
+    - git  # [linux]
   commands:
     - grass --version  # [unix]
     - grass --tmp-project XY --exec g.region -p  # [unix]
