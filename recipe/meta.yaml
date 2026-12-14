@@ -1,5 +1,5 @@
-{% set version = "8.5.0" %}
-{% set sha256 = "5d06c81504ea961fab709943cf41d8b3e27cdbaae7ccca5baf3f7bb0c5d9f33d" %}
+{% set version = "8.6.0" %}
+{% set sha256 = "0000000000000000000000000000000000000000000000000000000000000000" %}
 
 package:
   name: grass
@@ -8,13 +8,9 @@ package:
 source:
   url: https://github.com/OSGeo/grass/releases/download/{{ version }}/grass-{{ version }}.tar.gz
   sha256: {{ sha256 }}
-  patches:
-    - patches/6383-cmake-win.patch
-    - patches/7310-remote-decision-using-source-url.patch
-    - patches/7376-win-python-home.patch
 
 build:
-  number: 4
+  number: 0
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
 
@@ -30,12 +26,11 @@ requirements:
     - m2-bison       # [win]
     - m2-flex        # [win]
     - make           # [unix]
+    - ninja          # [win]
     - pkgconf
-    - sed            # [osx]
   host:
     - bzip2
     - cairo
-    - expat         # [osx and arm64]
     - fftw
     - fontconfig
     - freetype
@@ -64,6 +59,7 @@ requirements:
     - zstd
   run:
     - libgomp      # [linux]
+    - libintl-devel  # [osx]
     - libopenblas
     - llvm-openmp  # [osx or win]
     - python
@@ -72,8 +68,8 @@ requirements:
 
 test:
   commands:
-    - grass --version  # [unix and build_platform == target_platform]
-    - grass --tmp-project XY --exec g.region -p  # [unix and build_platform == target_platform]
+    - grass --version  # [unix]
+    - grass --tmp-project XY --exec g.region -p  # [unix]
     # On Windows, grass is a batch file, so the test script needs call to
     # continue after it.
     - call grass --version  # [win]

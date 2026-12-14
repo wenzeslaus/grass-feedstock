@@ -1,7 +1,8 @@
 @echo on
-cmake -B build %CMAKE_ARGS% ^
+cmake -B build -G Ninja %CMAKE_ARGS% ^
     -DPython3_EXECUTABLE="%PYTHON%" ^
     -DWITH_OPENGL=OFF ^
+    -DWITH_BZLIB=ON ^
     -DCMAKE_EXE_LINKER_FLAGS="/LIBPATH:%LIBRARY_LIB%" ^
     -DCMAKE_SHARED_LINKER_FLAGS="/LIBPATH:%LIBRARY_LIB%"
 if errorlevel 1 exit /b 1
