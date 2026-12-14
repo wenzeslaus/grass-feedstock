@@ -64,9 +64,19 @@ requirements:
     - libintl-devel  # [osx]
     - libopenblas
     - llvm-openmp  # [osx or win]
+    - matplotlib-base
+    - numpy
+    - pillow
     - python
+    - python-dateutil
     - pywin32      # [win]
+    - termcolor
     - wxpython
+    # for grass.jupyter
+    - ipyleaflet
+    - ipython
+    - ipywidgets
+    - xyzservices
 
 test:
   files:
@@ -84,6 +94,8 @@ test:
     - grass --tmp-project XY --exec g.region -p  # [unix]
     - grass --tmp-project XY --exec v.lidar.growing --help  # [unix]
     - bash unix_checks.sh  # [unix]
+    - python -c "import numpy, PIL, matplotlib, dateutil, termcolor, IPython, ipywidgets, ipyleaflet, xyzservices; import matplotlib.backends.backend_wxagg"
+    - python -c "import grass.jupyter"
     - pdal --version
     - python -c "from osgeo import gdal; print(gdal.__version__)"
     - git --version
