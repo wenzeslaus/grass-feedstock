@@ -25,10 +25,19 @@ os.environ["PYTHONPATH"] = os.pathsep.join(
 )
 sys.path.insert(0, python_path)
 
-tests = Path(__file__).with_name("pytest_files.txt").read_text().split()
 if sys.platform == "win32":
-    # Imports grass.lib.vector while collecting, which fails on Windows when
-    # another program on PATH has an incompatible DLL (wenzeslaus/grass#152).
-    tests.remove("python/grass/pygrass/vector/tests/test_basic.py")
+    # Keep only the conda environment and Windows on PATH, as GRASS CI does.
+    # grass.lib adds all directories on PATH to the DLL search, and programs
+    # on the CI runners have incompatible DLLs of libraries GRASS uses.
+    keep = tuple(
+        os.path.normcase(path) for path in (sys.prefix, os.environ["SystemRoot"])
+    )
+    os.environ["PATH"] = os.pathsep.join(
+        path
+        for path in os.environ["PATH"].split(os.pathsep)
+        if os.path.normcase(path).startswith(keep)
+    )
+
+tests = Path(__file__).with_name("pytest_files.txt").read_text().split()
 args = ["-p", "no:cacheprovider", "-ra", *tests]
 sys.exit(pytest.main(args))
