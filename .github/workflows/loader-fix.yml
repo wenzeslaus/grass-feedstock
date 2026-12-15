@@ -46,6 +46,7 @@ jobs:
           call grass --tmp-project XY --exec python loader_check.py expect-ok
           call grass --tmp-project XY --exec python -c "import grass.pygrass.vector; print('pygrass OK')"
       - uses: actions/setup-python@v5
+        id: py
         with:
           python-version: "3.13"
       - name: (b) New loader, non-conda Python, dependencies on PATH only (fallback)
@@ -55,13 +56,12 @@ jobs:
           set "GISBASE=%ENV%\Library\lib\grass86"
           set "PYTHONPATH=%GISBASE%\etc\python"
           set "PATH=%ENV%\Library\bin;%GISBASE%\lib;%PATH%"
-          where python
-          python loader_check.py expect-ok
+          "${{ steps.py.outputs.python-path }}" loader_check.py expect-ok
       - name: (c) New loader, non-conda Python, dependencies not on PATH (error message)
         shell: cmd /C CALL {0}
         run: |
           set "ENV=%CONDA%\envs\g"
           set "GISBASE=%ENV%\Library\lib\grass86"
           set "PYTHONPATH=%GISBASE%\etc\python"
-          set "PATH=%GISBASE%\lib;%PATH%"
-          python loader_check.py expect-error
+          set "PATH=%GISBASE%\lib;%SystemRoot%\System32;%SystemRoot%"
+          "${{ steps.py.outputs.python-path }}" loader_check.py expect-error

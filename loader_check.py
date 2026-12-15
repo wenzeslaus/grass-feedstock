@@ -20,10 +20,14 @@ except ImportError as error:
     print("ImportError:", error)
 if ok:
     buffer = ctypes.create_unicode_buffer(1024)
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.GetModuleHandleW.restype = ctypes.c_void_p
+    kernel32.GetModuleHandleW.argtypes = [ctypes.c_wchar_p]
+    kernel32.GetModuleFileNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint32]
     for name in ("sqlite3.dll", "gdal.dll", "libpq.dll", "libcurl.dll"):
-        handle = ctypes.windll.kernel32.GetModuleHandleW(name)
+        handle = kernel32.GetModuleHandleW(name)
         if handle:
-            ctypes.windll.kernel32.GetModuleFileNameW(ctypes.c_void_p(handle), buffer, 1024)
+            kernel32.GetModuleFileNameW(handle, buffer, 1024)
             print(f"{name}: {buffer.value}")
         else:
             print(f"{name}: not loaded")
