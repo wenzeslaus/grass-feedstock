@@ -40,4 +40,14 @@ if sys.platform == "win32":
 
 tests = Path(__file__).with_name("pytest_files.txt").read_text().split()
 args = ["-p", "no:cacheprovider", "-ra", *tests]
+if sys.platform == "win32":
+    # db.test needs the diff program, and the other test is expected to fail
+    # on Windows, but passes with the conda package (strict xfail).
+    args.extend(
+        f"--deselect={test}"
+        for test in (
+            "scripts/db.test/tests/db_test_test.py",
+            "python/grass/script/tests/grass_script_setup_lib_loading_test.py::test_grass_lib_usable_after_init",
+        )
+    )
 sys.exit(pytest.main(args))
