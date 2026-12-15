@@ -1,20 +1,18 @@
-{% set version = "8.5.0" %}
-{% set sha256 = "5d06c81504ea961fab709943cf41d8b3e27cdbaae7ccca5baf3f7bb0c5d9f33d" %}
+{% set version = "8.6.0dev" %}
+{% set commit = "bb5607d98eb2a9c4e95c4414a7de79d2e0e02d90" %}
+{% set sha256 = "5f47fb9cc692a5a2c75d8eb5f5ac9d524d44e558efe06c67fb5bc4f118e0f0e9" %}
 
 package:
   name: grass
   version: {{ version }}
 
 source:
-  url: https://github.com/OSGeo/grass/releases/download/{{ version }}/grass-{{ version }}.tar.gz
+  url: https://github.com/OSGeo/grass/archive/{{ commit }}.tar.gz
   sha256: {{ sha256 }}
-  patches:
-    - patches/6383-cmake-win.patch
-    - patches/7310-remote-decision-using-source-url.patch
-    - patches/7376-win-python-home.patch
 
 build:
-  number: 4
+  number: 0
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
 
@@ -83,11 +81,27 @@ requirements:
 test:
   source_files:
     - pyproject.toml
-    - python/grass/jupyter/tests
+    - python/conftest.py
     - raster/conftest.py
+    - scripts/conftest.py
+    - vector/conftest.py
+    - display/d.legend/tests
+    - general/g.proj/tests
+    - lib/gis/tests
+    - python/grass/app/tests
+    - python/grass/jupyter/tests
+    - python/grass/pygrass/vector/tests
+    - python/grass/script/tests
+    - raster/r.in.gdal/tests
+    - raster/r.in.pdal/tests
     - raster/r.mapcalc/tests
     - raster/r.out.gdal/tests
+    - raster/r.proj/tests
     - raster/r.slope.aspect/tests
+    - scripts/db.test/tests
+    - scripts/v.db.univar/tests
+    - vector/v.in.ogr/tests
+    - vector/v.proj/tests
   files:
     - run_pytest.py
     - pytest_files.txt
