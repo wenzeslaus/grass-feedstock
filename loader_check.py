@@ -27,7 +27,7 @@ if ok:
     for name in ("sqlite3.dll", "gdal.dll", "libpq.dll", "libcurl.dll"):
         handle = kernel32.GetModuleHandleW(name)
         if handle:
-            kernel32.GetModuleFileNameW(handle, buffer, 1024)
+            kernel32.GetModuleFileNameW(ctypes.c_void_p(handle), buffer, 1024)
             print(f"{name}: {buffer.value}")
         else:
             print(f"{name}: not loaded")
