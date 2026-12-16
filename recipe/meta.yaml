@@ -1,6 +1,6 @@
 {% set version = "8.6.0dev" %}
-{% set commit = "bb5607d98eb2a9c4e95c4414a7de79d2e0e02d90" %}
-{% set sha256 = "5f47fb9cc692a5a2c75d8eb5f5ac9d524d44e558efe06c67fb5bc4f118e0f0e9" %}
+{% set commit = "6f29c4b3b15ba2ef90792a721045953a4cf175ac" %}
+{% set sha256 = "57d72b5c89b5eee2c9c62301857707be3590a2baec91020d37d717ce0cb3e57e" %}
 
 package:
   name: grass
