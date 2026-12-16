@@ -10,6 +10,7 @@ from PIL import Image
 with tempfile.TemporaryDirectory() as directory:
     image_file = Path(directory, "text.png")
     env = os.environ.copy()
+    # The png driver draws the text even without the list of fonts.
     env["GRASS_RENDER_IMMEDIATE"] = "cairo"
     env["GRASS_RENDER_FILE"] = str(image_file)
     gs.run_command("d.text", text="GRASS", size=20, color="black", env=env)

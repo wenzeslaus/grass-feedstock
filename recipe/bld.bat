@@ -13,6 +13,7 @@ if errorlevel 1 exit /b 1
 
 cmake --install build --config Release
 if errorlevel 1 exit /b 1
+
 "%PYTHON%" "%RECIPE_DIR%\fix_fontcap.py"
 if errorlevel 1 exit /b 1
 
