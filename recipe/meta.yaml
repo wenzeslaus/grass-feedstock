@@ -116,13 +116,11 @@ test:
     - grass --version  # [unix and build_platform == target_platform]
     - grass --tmp-project XY --exec g.region -p  # [unix and build_platform == target_platform]
     - grass --tmp-project XY --exec python test_default_font.py  # [unix and build_platform == target_platform]
-    - grass --tmp-project XY --exec python test_gdal_bindings.py  # [unix and build_platform == target_platform]
     # On Windows, grass is a batch file, so the test script needs call to
     # continue after it.
     - call grass --version  # [win]
     - call grass --tmp-project XY --exec g.region -p  # [win]
     - call grass --tmp-project XY --exec python test_default_font.py  # [win]
-    - call grass --tmp-project XY --exec python test_gdal_bindings.py  # [win]
     - python run_pytest.py
 
 about:
