@@ -11,6 +11,7 @@ source:
 
 build:
   number: 1
+  skip: true  # [py != 313]
   missing_dso_whitelist:
     - "*/grass_*.dll"  # [win]
 
