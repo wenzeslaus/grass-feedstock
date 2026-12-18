@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-ADDONS = sys.argv[1:] or ["v.centerline", "r.area", "g.proj.identify"]
+ADDONS = sys.argv[1:] or ["v.centerline", "r.area", "r.stream.distance"]
 print("TOOLS:", {t: shutil.which(t) for t in ("cmake", "make", "gcc", "cc", "cl", "git", "svn")})
 print("ENV:", {k: os.environ.get(k) for k in ("CC", "CXX", "GISBASE", "CONDA_PREFIX", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")})
 base = tempfile.mkdtemp(prefix="addons-")
